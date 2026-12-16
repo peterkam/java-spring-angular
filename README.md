@@ -1,0 +1,141 @@
+# Java Spring Angular
+
+A monolithic Spring Boot backend with an embedded Angular 22 frontend, packaged as a single executable JAR.
+
+## Prerequisites
+
+| Component  | Version | Notes                              |
+|------------|---------|------------------------------------|
+| Java       | 25      | OpenJDK or Oracle JDK              |
+| Maven      | 3.9.x   | Wrapper (`./mvnw`) bundled         |
+| Node.js    | 24.21.0 | Installed automatically by Maven   |
+| npm        | 11.19.0 | Bundled with Node.js               |
+
+## Build
+
+```bash
+# Full build: download Node → npm ci → ng build → copy static → compile → test → package
+./mvnw -B verify
+```
+
+The **frontend-maven-plugin** installs Node 24.21.0 and npm 11.19.0, then runs `npm ci` and `ng build --configuration production`. The Angular output is copied into `target/classes/static` so the single JAR contains both backend and frontend.
+
+## Run
+
+```bash
+# From the built JAR
+java -jar target/java-spring-angular-0.0.1-SNAPSHOT.jar
+
+# Or through Maven
+./mvnw spring-boot:run
+```
+
+The application starts on **port 8080**.
+
+## Endpoints
+
+| Path                          | Description                        | Response           |
+|-------------------------------|------------------------------------|--------------------|
+| `/`                           | Angular SPA (index.html)           | 200 text/html      |
+| `/demo`                       | Angular deep link                  | 200 text/html      |
+| `/api/v1/greetings`           | List all greetings                 | 200 application/json |
+| `/api/v1/greetings?language=en` | Filter by language             | 200 application/json |
+| `/api/v1/greetings/{id}`      | Greeting by ID                     | 200 application/json |
+| `/api/v1/greetings/abc`       | Invalid ID (not a number)          | 400 application/problem+json |
+| `/api/v1/greetings/99`        | Non-existent ID                    | 404 application/problem+json |
+| `/actuator/health`            | Health check                       | 200 application/json |
+| `/actuator/readiness`         | Readiness probe                    | 200 application/json |
+| `/v3/api-docs`                | OpenAPI spec (JSON)                | 200 application/json |
+
+### SPA Fallback
+
+All GET requests that are not under `/api/`, `/actuator/`, or `/v3/`, and have no file extension, are served `index.html` (200 text/html). This supports Angular client-side routing for deep links and nested routes:
+
+- `/nonexistent` → index.html (200)
+- `/a/b` → index.html (200)
+- `/missing.js` → 404 (static resource handler handles extension-bearing paths)
+
+## Dev Mode
+
+For development, run the Angular dev server alongside the Spring Boot backend:
+
+```bash
+# Terminal 1: Start Spring Boot backend
+./mvnw spring-boot:run
+
+# Terminal 2: From the frontend directory
+cd frontend
+npm start
+```
+
+The Angular dev server runs on port 4200. Configure a proxy to forward API requests to the Spring Boot backend. Create `frontend/proxy.conf.json`:
+
+```json
+{
+  "/api": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/actuator": {
+    "target": "http://localhost:8080",
+    "secure": false
+  }
+}
+```
+
+Then start with the proxy:
+
+```bash
+npm start -- --proxy-config proxy.conf.json
+```
+
+## Test
+
+```bash
+# All tests (backend unit + integration + frontend unit)
+./mvnw -B verify
+
+# Backend tests only
+./mvnw -B test
+
+# Frontend tests only (from the frontend directory)
+cd frontend && npm test -- --watch=false
+```
+
+### Test Summary
+
+| Test Suite                         | Count |
+|------------------------------------|-------|
+| `SpaForwardingTest`                | 9     |
+| `GreetingControllerTest`           | 6     |
+| `GreetingServiceTest`              | 13    |
+| `JavaSpringAngularApplicationTests`| 1     |
+| **Total**                          | **29** |
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────┐
+│                  Angular 22 Frontend             │
+│  (frontend/src/app — zoneless, OnPush, PrimeNG) │
+└────────────────────┬────────────────────────────┘
+                     │ ng build → dist/browser/*
+                     │ Maven copies to target/classes/static
+                     ▼
+┌─────────────────────────────────────────────────┐
+│          Spring Boot 4.2.0 (Tomcat)              │
+│                                                  │
+│  /api/v1/greetings   → GreetingController        │
+│  /actuator/*         → Spring Boot Actuator      │
+│  /* (extensionless)  → SpaController (index.html)│
+│  /* (with ext)       → StaticResourceHandler     │
+│                                                  │
+│  SPA fallback: extensionless non-API paths       │
+│  → serve index.html for client-side routing      │
+└─────────────────────────────────────────────────┘
+```
+
+## Troubleshooting
+
+- **Bundle budget warning**: Angular reports a warning (1.24 MB raw, budget 900 kB). This is a **warning only** — the build succeeds. Justification in `docs/frontend-a11y.md`.
+- **Node/npm version mismatch**: The frontend-maven-plugin installs the exact versions from `docs/versions.md` (Node 24.21.0, npm 11.19.0). Do not override these.
