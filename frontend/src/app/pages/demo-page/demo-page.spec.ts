@@ -369,10 +369,11 @@ describe('DemoPageComponent', () => {
       expect(label.id).toBe('language-label');
       expect(label.textContent).toContain('Filter by language');
 
-      // The p-select should have aria-labelledby pointing to the label
-      const select = fixture.nativeElement.querySelector('p-select');
-      expect(select.getAttribute('aria-labelledby')).toBe('language-label');
-      expect(select.getAttribute('inputId')).toBe('language-filter');
+      // The p-select's internal combobox should have aria-labelledby pointing to the label
+      const combobox = fixture.nativeElement.querySelector('p-select [role="combobox"]');
+      expect(combobox).toBeTruthy();
+      expect(combobox.getAttribute('aria-labelledby')).toBe('language-label');
+      expect(combobox.getAttribute('id')).toBe('language-filter');
     });
 
     it('should have accessible name on the combobox role', async () => {
@@ -380,10 +381,20 @@ describe('DemoPageComponent', () => {
 
       // The p-select internal combobox should be accessible
       // via the aria-labelledby association from the label
-      const select = fixture.nativeElement.querySelector('p-select');
-      const accessibleName = select.getAttribute('aria-labelledby') || select.getAttribute('aria-label');
+      const combobox = fixture.nativeElement.querySelector('p-select [role="combobox"]');
+      const accessibleName = combobox.getAttribute('aria-labelledby') || combobox.getAttribute('aria-label');
       expect(accessibleName).toBeTruthy();
       expect(accessibleName).toBe('language-label');
+    });
+
+    it('should propagate ariaLabelledBy to the internal combobox element', async () => {
+      await detectAndTick();
+
+      // PrimeNG p-select renders an internal span with role="combobox"
+      // The combobox should have aria-labelledby bound to the label id
+      const combobox = fixture.nativeElement.querySelector('p-select [role="combobox"]');
+      expect(combobox).toBeTruthy();
+      expect(combobox.getAttribute('aria-labelledby')).toBe('language-label');
     });
   });
 
@@ -394,12 +405,11 @@ describe('DemoPageComponent', () => {
       const select = fixture.nativeElement.querySelector('p-select');
       expect(select).toBeTruthy();
 
-      // The p-select should be part of the accessible DOM tree
-      // Verify it has aria-labelledby for a11y association
-      const ariaLabelledby = select.getAttribute('aria-labelledby');
-      const ariaLabel = select.getAttribute('aria-label');
-      expect(ariaLabelledby).toBe('language-label');
-      expect(ariaLabel).toBe('Filter greetings by language');
+      // The p-select's internal combobox should have aria-labelledby for a11y association
+      const combobox = select.querySelector('[role="combobox"]');
+      expect(combobox).toBeTruthy();
+      expect(combobox.getAttribute('aria-labelledby')).toBe('language-label');
+      expect(combobox.getAttribute('aria-label')).toBe('Filter greetings by language');
 
       // PrimeNG p-select renders a combobox. The internal dropdown trigger
       // is focusable via tabindex. Check for any element with tabindex in the select.
