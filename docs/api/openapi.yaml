@@ -1,0 +1,158 @@
+openapi: 3.1.0
+info:
+  title: Java Spring Angular API
+  description: >
+    Sample REST API for the Spring Boot + Angular 22 demo project.
+    Returns an in-memory list of greeting messages in multiple languages.
+    Seed data: ≥5 items, ≥3 languages (reference implementation, not in contract).
+  version: 0.0.1-SNAPSHOT
+  contact:
+    name: java-spring-angular team
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: greetings
+    description: Greeting messages endpoints
+
+paths:
+  /api/v1/greetings:
+    get:
+      operationId: listGreetings
+      summary: List all greetings
+      description: >
+        Returns all greeting messages. Optionally filter by language
+        (exact match, case-insensitive). An unknown language returns
+        an empty array — never an error.
+      tags:
+        - greetings
+      parameters:
+        - name: language
+          in: query
+          description: >
+            Filter by language (exact match, case-insensitive).
+            Omit or pass an unknown value for an empty result.
+          required: false
+          schema:
+            type: string
+            example: en
+      responses:
+        "200":
+          description: A list of greeting objects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Greeting"
+        "500":
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+
+  /api/v1/greetings/{id}:
+    get:
+      operationId: getGreetingById
+      summary: Get a greeting by ID
+      description: Returns a single greeting message by its ID.
+      tags:
+        - greetings
+      parameters:
+        - name: id
+          in: path
+          description: Greeting ID
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: A greeting object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Greeting"
+        "400":
+          description: Invalid ID format (non-numeric)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Greeting not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+
+components:
+  schemas:
+    Greeting:
+      type: object
+      required:
+        - id
+        - message
+        - language
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique greeting identifier
+          example: 1
+        message:
+          type: string
+          description: The greeting message text
+          example: "Hello, Spring!"
+        language:
+          type: string
+          description: Language code for this greeting
+          example: en
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp in ISO-8601 UTC
+          example: "2026-01-01T12:00:00Z"
+
+    ProblemDetail:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+      properties:
+        type:
+          type: string
+          description: A URI reference that identifies the problem type
+          example: "about:blank"
+        title:
+          type: string
+          description: A short, human-readable summary of the problem
+          example: "Not Found"
+        status:
+          type: integer
+          description: HTTP status code
+          example: 404
+        detail:
+          type: string
+          description: A human-readable explanation specific to this occurrence
+          example: "Greeting 99 not found"
+        instance:
+          type: string
+          description: A URI reference identifying the specific occurrence
+          example: "/api/v1/greetings/99"

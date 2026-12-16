@@ -1,0 +1,5 @@
+rules:
+  security-defined: off
+  info-license: warn
+  no-server-example.com: warn
+  operation-4xx-response: warn
