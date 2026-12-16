@@ -1,0 +1,20 @@
+.layout-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+p-menubar {
+  --p-menubar-root-item-color: var(--p-text-color, #1f2937);
+  --p-menubar-root-item-hover-color: var(--p-primary-color, #6366f1);
+}
+
+.app-logo {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--p-text-color, #1f2937);
+}
+
+:host > * {
+  flex: 1;
+}

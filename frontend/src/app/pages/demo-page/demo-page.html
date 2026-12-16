@@ -1,0 +1,79 @@
+<div class="demo-page">
+  <h1>Demo — Greetings API</h1>
+
+  <!-- Language filter -->
+  <div class="filter-bar">
+    <label for="language-filter">Filter by language:</label>
+    <p-select
+      id="language-filter"
+      [options]="filterOptions()"
+      [(ngModel)]="selectedLanguage"
+      (onChange)="onLanguageChange()"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="All languages"
+      appendTo="body"
+      aria-label="Filter greetings by language"
+    />
+  </div>
+
+  <!-- Loading state -->
+  @if (loading) {
+    <div class="loading-state" role="status" aria-label="Loading greetings">
+      <p-progress-spinner aria-label="Loading" strokeWidth="4" style="width:40px;height:40px" />
+      <span class="loading-text">Loading greetings...</span>
+    </div>
+  }
+
+  <!-- Error state -->
+  @else if (error) {
+    <p-message
+      severity="error"
+      variant="outlined"
+    >
+      <span class="error-title">{{ error.title }}</span>
+      <p>{{ error.detail }}</p>
+    </p-message>
+    <div class="error-actions">
+      <p-button label="Retry" icon="pi pi-refresh" (onClick)="retry()" />
+    </div>
+  }
+
+  <!-- Empty state -->
+  @else if (greetings.length === 0) {
+    <div class="empty-state" role="status" aria-label="No greetings found">
+      <p-message severity="info" variant="outlined">
+        No greetings found. Try selecting a different language or clear the filter.
+      </p-message>
+    </div>
+  }
+
+  <!-- Success state: table -->
+  @else {
+    <p-table
+      [value]="greetings"
+      [scrollable]="true"
+      scrollHeight="flex"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} greetings"
+      aria-label="List of greeting messages"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Message</th>
+          <th scope="col">Language</th>
+          <th scope="col">Created At</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-greeting>
+        <tr>
+          <td>{{ greeting.id }}</td>
+          <td>{{ greeting.message }}</td>
+          <td>{{ greeting.language }}</td>
+          <td>{{ greeting.createdAt }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</div>

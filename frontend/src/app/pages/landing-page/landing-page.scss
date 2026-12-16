@@ -1,0 +1,46 @@
+.landing-hero {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, var(--p-primary-color, #6366f1) 0%, var(--p-primary-400, #8b5cf6) 100%);
+  color: white;
+  margin-bottom: 2rem;
+
+  h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.125rem;
+    opacity: 0.9;
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+}
+
+.features-section {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--p-content-border-color, #e5e7eb);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    strong {
+      color: var(--p-text-color, #1f2937);
+    }
+  }
+}

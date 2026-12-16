@@ -5,15 +5,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
 import java.util.NoSuchElementException;
 
 /**
- * Global exception handler returning RFC 9457 application/problem+json via Spring's ProblemDetail.
- * No stack traces in error responses.
+ * Global exception handler returning RFC 9457 application/problem+json via
+ * Spring's ProblemDetail. No stack traces in error responses.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -32,8 +32,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<org.springframework.http.ProblemDetail> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        String name = ex.getName();
+        String value = ex.getValue() != null ? ex.getValue().toString() : "";
+        String detail = "Invalid " + name + " '" + value + "': must be a number";
         org.springframework.http.ProblemDetail problem = org.springframework.http.ProblemDetail
-                .forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+                .forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
         problem.setType(URI.create("about:blank"));
         problem.setTitle("Bad Request");
         problem.setInstance(URI.create(request.getRequestURI()));
