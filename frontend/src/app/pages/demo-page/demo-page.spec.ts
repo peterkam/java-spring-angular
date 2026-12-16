@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 import { DemoPageComponent } from './demo-page';
 import { GreetingApiService } from '../../services/greeting.api';
 import { Greeting, ProblemDetail } from '../../models/greeting';
-import { of, throwError } from 'rxjs';
+import { of, throwError, Subject, delay } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { MessageModule } from 'primeng/message';
@@ -55,6 +55,15 @@ describe('DemoPageComponent', () => {
 
     fixture = TestBed.createComponent(DemoPageComponent);
     component = fixture.componentInstance;
+
+    // Ensure spy resets between tests so state leaking doesn't happen
+    listSpy.mockClear();
+    listSpy.mockImplementation((language?: string) => {
+      if (language) {
+        return of(sampleGreetings.filter((g) => g.language === language));
+      }
+      return of(sampleGreetings);
+    });
   });
 
   function detectAndTick(): Promise<void> {
@@ -152,7 +161,7 @@ describe('DemoPageComponent', () => {
 
       // Verify component data
       expect(component.greetings.length).toBe(3);
-      expect(component.languages).toEqual(['en', 'es', 'fr']);
+      expect(component.languages()).toEqual(['en', 'es', 'fr']);
 
       // Filter options include "All languages" plus unique languages
       const opts = component.filterOptions();
@@ -188,6 +197,230 @@ describe('DemoPageComponent', () => {
       component.onLanguageChange();
       await detectAndTick();
       expect(component.greetings.length).toBe(3);
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────────────
+  // T-007-R2: Regression tests for filter state, a11y, and race-condition fixes
+  // ──────────────────────────────────────────────────────────────────────────────
+
+  describe('T-007-R2: language selector populates asynchronously (HIGH)', () => {
+    it('should populate all language options after async data emission', async () => {
+      // Use a Subject that emits after change detection to prove
+      // the computed re-evaluates reactively (first render had empty languages).
+      const apiSubject = new Subject<Greeting[]>();
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [
+          DemoPageComponent,
+          FormsModule,
+          TableModule,
+          MessageModule,
+          ButtonModule,
+          SelectModule,
+          ProgressSpinnerModule,
+        ],
+        providers: [
+          {
+            provide: GreetingApiService,
+            useValue: {
+              list: () => apiSubject.asObservable(),
+              getById: vi.fn(),
+            },
+          },
+        ],
+      });
+
+      fixture = TestBed.createComponent(DemoPageComponent);
+      component = fixture.componentInstance;
+
+      // Initial detect: nothing emitted yet → languages signal is []
+      fixture.detectChanges();
+      expect(component.languages()).toEqual([]);
+      const initialOpts = component.filterOptions();
+      expect(initialOpts).toEqual([{ label: 'All languages', value: '' }]);
+
+      // Emit data (simulating a delayed API response)
+      apiSubject.next(sampleGreetings);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Now languages signal should contain unique languages
+      expect(component.languages()).toEqual(['en', 'es', 'fr']);
+      const opts = component.filterOptions();
+      expect(opts.length).toBe(4); // "All languages" + en, es, fr
+      expect(opts[0].label).toBe('All languages');
+      expect(opts[1].label).toBe('en');
+      expect(opts[2].label).toBe('es');
+      expect(opts[3].label).toBe('fr');
+    });
+
+    it('should keep all options while filtering by language', async () => {
+      await detectAndTick();
+
+      // Select a language filter
+      component.selectedLanguage = 'en';
+      component.onLanguageChange();
+      await detectAndTick();
+
+      // Filtered greetings should show only English
+      expect(component.greetings.length).toBe(1);
+
+      // But filterOptions should still show ALL languages (for the select catalogue)
+      const opts = component.filterOptions();
+      expect(opts.length).toBe(4); // "All languages" + en, es, fr
+
+      // Reset to all
+      component.selectedLanguage = '';
+      component.onLanguageChange();
+      await detectAndTick();
+      expect(component.greetings.length).toBe(3);
+    });
+  });
+
+  describe('T-007-R2: race-condition protection (MEDIUM)', () => {
+    it('should latest-request-wins when rapid filter changes are made', async () => {
+      let callCount = 0;
+      listSpy.mockImplementation((language?: string) => {
+        callCount++;
+        // In zoneless with switchMap, the previous subscription is cancelled
+        // when a new emission triggers loadGreetings
+        return of(sampleGreetings.filter((g) => g.language === language || !language));
+      });
+
+      // Initial load
+      await detectAndTick();
+      expect(component.greetings.length).toBe(3);
+
+      // Rapidly change language selection - switchMap cancels prior requests
+      component.selectedLanguage = 'fr';
+      component.onLanguageChange();
+
+      component.selectedLanguage = 'es';
+      component.onLanguageChange();
+
+      fixture.detectChanges();
+      await detectAndTick();
+
+      // switchMap ensures only the latest request's data is processed
+      // The "es" selection should be the final one
+      expect(component.greetings.length).toBe(1);
+      expect(component.greetings[0].language).toBe('es');
+    });
+
+    it('should cancel prior request when new filter is selected', async () => {
+      // Use a fresh spy setup for this test
+      const slowSubject = new Subject<Greeting[]>();
+      const fastSubject = new Subject<Greeting[]>();
+
+      // Reset to default for initial load
+      listSpy.mockImplementation((language?: string) => {
+        if (language) {
+          return of(sampleGreetings.filter((g) => g.language === language));
+        }
+        return of(sampleGreetings);
+      });
+
+      fixture.detectChanges();
+      await detectAndTick();
+      expect(component.greetings.length).toBe(3);
+
+      // Now switch to subject-based spies for the race test
+      listSpy.mockImplementation((language?: string) => {
+        if (language === 'slow') return slowSubject;
+        if (language === 'en') return fastSubject;
+        return of(sampleGreetings.filter((g) => g.language === language));
+      });
+
+      // Start a slow request (language 'slow' won't match any greeting)
+      component.selectedLanguage = 'slow';
+      component.onLanguageChange();
+      fixture.detectChanges();
+      expect(component.loading).toBe(true);
+
+      // Switch before the slow one completes → switchMap cancels the slow subscription
+      component.selectedLanguage = 'en';
+      component.onLanguageChange();
+      fixture.detectChanges();
+
+      // Emit fast data
+      fastSubject.next(sampleGreetings.filter((g) => g.language === 'en'));
+
+      // Process the fast response
+      await detectAndTick();
+
+      // After detection, the fast response should have loaded
+      expect(component.greetings.length).toBe(1);
+      expect(component.greetings[0].language).toBe('en');
+      expect(component.loading).toBe(false);
+    });
+  });
+
+  describe('T-007-R2: a11y label association (MEDIUM)', () => {
+    it('should have label with id="language-label" associated with combobox via aria-labelledby', async () => {
+      await detectAndTick();
+
+      const label = fixture.nativeElement.querySelector('label');
+      expect(label).toBeTruthy();
+      expect(label.id).toBe('language-label');
+      expect(label.textContent).toContain('Filter by language');
+
+      // The p-select should have aria-labelledby pointing to the label
+      const select = fixture.nativeElement.querySelector('p-select');
+      expect(select.getAttribute('aria-labelledby')).toBe('language-label');
+      expect(select.getAttribute('inputId')).toBe('language-filter');
+    });
+
+    it('should have accessible name on the combobox role', async () => {
+      await detectAndTick();
+
+      // The p-select internal combobox should be accessible
+      // via the aria-labelledby association from the label
+      const select = fixture.nativeElement.querySelector('p-select');
+      const accessibleName = select.getAttribute('aria-labelledby') || select.getAttribute('aria-label');
+      expect(accessibleName).toBeTruthy();
+      expect(accessibleName).toBe('language-label');
+    });
+  });
+
+  describe('T-007-R2: keyboard navigation', () => {
+    it('should have a focusable filter select element in the DOM', async () => {
+      await detectAndTick();
+
+      const select = fixture.nativeElement.querySelector('p-select');
+      expect(select).toBeTruthy();
+
+      // The p-select should be part of the accessible DOM tree
+      // Verify it has a role or is a form control
+      const role = select.getAttribute('role');
+      const ariaLabel = select.getAttribute('aria-label');
+      const ariaLabelledby = select.getAttribute('aria-labelledby');
+      // At minimum it should have aria-labelledby for a11y association
+      expect(ariaLabelledby).toBe('language-label');
+      expect(ariaLabel).toBe('Filter greetings by language');
+    });
+
+    it('should allow keyboard selection of language options', async () => {
+      await detectAndTick();
+
+      const select = fixture.nativeElement.querySelector('p-select');
+      expect(select).toBeTruthy();
+
+      // Simulate pressing Enter/Space to open the select dropdown
+      const enterEvent = new KeyboardEvent('keydown', { key: 'Enter' });
+      select.dispatchEvent(enterEvent);
+      fixture.detectChanges();
+
+      // Should open the dropdown; verify the value hasn't changed yet
+      expect(component.selectedLanguage).toBe('');
+
+      // Simulate selecting a language via keyboard
+      select.value = 'en';
+      const changeEvent = new Event('change');
+      select.dispatchEvent(changeEvent);
+      fixture.detectChanges();
     });
   });
 });

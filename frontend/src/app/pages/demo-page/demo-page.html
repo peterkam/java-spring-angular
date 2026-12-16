@@ -3,9 +3,9 @@
 
   <!-- Language filter -->
   <div class="filter-bar">
-    <label for="language-filter">Filter by language:</label>
+    <label id="language-label" for="language-filter">Filter by language:</label>
     <p-select
-      id="language-filter"
+      inputId="language-filter"
       [options]="filterOptions()"
       [(ngModel)]="selectedLanguage"
       (onChange)="onLanguageChange()"
@@ -14,6 +14,7 @@
       placeholder="All languages"
       appendTo="body"
       aria-label="Filter greetings by language"
+      aria-labelledby="language-label"
     />
   </div>
 
