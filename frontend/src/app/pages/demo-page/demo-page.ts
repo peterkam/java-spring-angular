@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal, Signal, computed, DestroyRef, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, Signal, computed, DestroyRef, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, switchMap, tap, catchError, of } from 'rxjs';
@@ -54,6 +54,7 @@ export class DemoPageComponent implements OnInit {
   }
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
     private greetingService: GreetingApiService,
@@ -77,10 +78,14 @@ export class DemoPageComponent implements OnInit {
               this.languages.set(newLangs as string[]);
             }
             this.loading = false;
+            // OnPush + zoneless: signal the CD ref so the template re-renders
+            // when loading/greetings change inside this async RxJS callback.
+            this.cdr.markForCheck();
           }),
           catchError((err: ProblemDetail) => {
             this.error = err;
             this.loading = false;
+            this.cdr.markForCheck();
             return of([]);
           }),
         );

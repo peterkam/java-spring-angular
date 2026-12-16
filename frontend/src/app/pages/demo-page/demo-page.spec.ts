@@ -360,6 +360,116 @@ describe('DemoPageComponent', () => {
     });
   });
 
+  describe('DEF-003: async loading state (MEDIUM)', () => {
+    it('should clear loading state when API response arrives asynchronously', async () => {
+      // Use a Subject with a delay to simulate real async HTTP behavior.
+      // The bug: OnPush + zoneless Angular doesn't re-render when plain
+      // properties (loading, greetings) change inside an async RxJS callback.
+      const apiSubject = new Subject<Greeting[]>();
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [
+          DemoPageComponent,
+          FormsModule,
+          TableModule,
+          MessageModule,
+          ButtonModule,
+          SelectModule,
+          ProgressSpinnerModule,
+        ],
+        providers: [
+          {
+            provide: GreetingApiService,
+            useValue: {
+              list: () => apiSubject.asObservable(),
+              getById: vi.fn(),
+            },
+          },
+        ],
+      });
+
+      fixture = TestBed.createComponent(DemoPageComponent);
+      component = fixture.componentInstance;
+
+      // Initial detect: apiSubject has not emitted yet, so loading should be true
+      fixture.detectChanges();
+      expect(component.loading).toBe(true);
+
+      // Emit data asynchronously (simulates real HTTP response)
+      apiSubject.next(sampleGreetings);
+
+      // Process the async emission
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // After the async response, loading must be false and data must be present
+      expect(component.loading).toBe(false);
+      expect(component.greetings.length).toBe(3);
+    });
+
+    it('should clear loading state after async language filter selection', async () => {
+      const apiSubject = new Subject<Greeting[]>();
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [
+          DemoPageComponent,
+          FormsModule,
+          TableModule,
+          MessageModule,
+          ButtonModule,
+          SelectModule,
+          ProgressSpinnerModule,
+        ],
+        providers: [
+          {
+            provide: GreetingApiService,
+            useValue: {
+              list: (language?: string) => {
+                if (language) {
+                  return apiSubject.asObservable();
+                }
+                return apiSubject.asObservable();
+              },
+              getById: vi.fn(),
+            },
+          },
+        ],
+      });
+
+      fixture = TestBed.createComponent(DemoPageComponent);
+      component = fixture.componentInstance;
+
+      // Initial load
+      fixture.detectChanges();
+      expect(component.loading).toBe(true);
+
+      apiSubject.next(sampleGreetings);
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.loading).toBe(false);
+      expect(component.greetings.length).toBe(3);
+
+      // Now filter by language (simulates user selecting "en")
+      component.selectedLanguage = 'en';
+      component.onLanguageChange();
+      fixture.detectChanges();
+      expect(component.loading).toBe(true);
+
+      // Emit filtered data asynchronously
+      apiSubject.next(sampleGreetings.filter((g) => g.language === 'en'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // BUG regression: loading must clear, table must reappear
+      expect(component.loading).toBe(false);
+      expect(component.greetings.length).toBe(1);
+      expect(component.greetings[0].language).toBe('en');
+    });
+  });
+
   describe('T-007-R2: a11y label association (MEDIUM)', () => {
     it('should have label with id="language-label" associated with combobox via aria-labelledby', async () => {
       await detectAndTick();
