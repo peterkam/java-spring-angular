@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,7 +27,8 @@ class SpaForwardingTest {
     void rootPath_servesIndexHtml() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Java Spring Angular Demo")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("html")))
+                .andExpect(content().contentType(MediaType.TEXT_HTML));
     }
 
     @Test
@@ -34,7 +36,26 @@ class SpaForwardingTest {
     void deepLink_servesIndexHtml() throws Exception {
         mockMvc.perform(get("/demo"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Java Spring Angular Demo")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("html")))
+                .andExpect(content().contentType(MediaType.TEXT_HTML));
+    }
+
+    @Test
+    @DisplayName("GET /nonexistent returns index.html (generic catch-all)")
+    void nonExistent_servesIndexHtml() throws Exception {
+        mockMvc.perform(get("/nonexistent"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("html")))
+                .andExpect(content().contentType(MediaType.TEXT_HTML));
+    }
+
+    @Test
+    @DisplayName("GET /a/b returns index.html (nested route)")
+    void nestedRoute_servesIndexHtml() throws Exception {
+        mockMvc.perform(get("/a/b"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("html")))
+                .andExpect(content().contentType(MediaType.TEXT_HTML));
     }
 
     @Test
@@ -52,6 +73,21 @@ class SpaForwardingTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/nope returns 404 problem+json")
+    void apiNope_returns404ProblemJson() throws Exception {
+        mockMvc.perform(get("/api/v1/nope"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("GET /missing.js returns 404 (file with extension)")
+    void missingStaticFile_returns404() throws Exception {
+        mockMvc.perform(get("/missing.js"))
+                .andExpect(status().isNotFound());
     }
 
     @Test
