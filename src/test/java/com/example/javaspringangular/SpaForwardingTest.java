@@ -137,8 +137,26 @@ class SpaForwardingTest {
                 .andExpect(header().string("Content-Security-Policy",
                         org.hamcrest.Matchers.allOf(
                                 org.hamcrest.Matchers.containsString("default-src 'self'"),
-                                org.hamcrest.Matchers.containsString("script-src"),
-                                org.hamcrest.Matchers.containsString("style-src"))));
+                                org.hamcrest.Matchers.containsString("script-src 'self'"),
+                                org.hamcrest.Matchers.containsString("style-src 'self' 'unsafe-inline'"))));
+    }
+
+    // ── Fix 7-R3: CSP script-src must not allow unsafe-inline ────────────────
+
+    @Test
+    @DisplayName("CSP script-src excludes 'unsafe-inline' (T-007-R3)")
+    void csp_scriptSrc_noUnsafeInline() throws Exception {
+        String csp = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getHeader("Content-Security-Policy");
+        // script-src must NOT contain unsafe-inline
+        // The CSP should be: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'
+        // Verify script-src directive exists and has no unsafe-inline
+        org.junit.jupiter.api.Assertions.assertTrue(
+                csp.contains("script-src 'self';") && !csp.contains("script-src 'self' 'unsafe-inline'"),
+                "script-src must not include 'unsafe-inline' — got: " + csp);
     }
 
     // ── Fix 4: Unsupported HTTP methods return 405 ───────────────────────────
