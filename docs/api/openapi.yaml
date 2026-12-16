@@ -20,6 +20,9 @@ tags:
   - name: greetings
     description: Greeting messages endpoints
 
+# Public read-only API: no authentication by design (SDD §9).
+security: []
+
 paths:
   /api/v1/greetings:
     get:

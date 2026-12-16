@@ -7,8 +7,8 @@
 | Java               | 25 (LTS)  | [Oracle JDK 25 GA](https://www.oracle.com/java/technologies/javase/25-release.html), released 2025-09-16. Host has OpenJDK 25 (IBM Semeru 25.0.4.15). |
 | Spring Boot        | 4.2.0     | [Spring Boot 4.2.0 Release](https://github.com/spring-projects/spring-boot/releases/tag/v4.2.0), published 2026-11-19. Latest GA as of 2026-12-16. Verified at Maven Central: `https://repo1.maven.org/maven2/org/springframework/boot/spring-boot/4.2.0/`. |
 | Maven              | 3.9.x     | [Maven Wrapper](https://maven.apache.org/wrapper.html) bundled with the project. Host has Apache Maven 3.10.0.                          |
-||| Node.js            | 24.21.0   | Host version (`node --version`). Angular 22 supports `^22.22.3 || ^24.15.0` per [angular.dev/reference/versions](https://angular.dev/reference/versions). Used via frontend-maven-plugin. |
-||| npm                | 11.19.0   | Host version (`npm --version`), bundled with Node.js v24.21.0.                                                                             |
+| Node.js            | 24.21.0   | Host version (`node --version`). Angular 22 supports `^22.22.3 || ^24.15.0` per [angular.dev/reference/versions](https://angular.dev/reference/versions). Used via frontend-maven-plugin. |
+| npm                | 11.19.0   | Host version (`npm --version`), bundled with Node.js v24.21.0.                                                                             |
 
 ## Compatibility
 
