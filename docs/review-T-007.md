@@ -1,7 +1,7 @@
 # T-007 Independent Code Review
 
-- **Reviewed repository:** `/Users/peterkam/agent-coding/apps/java-spring-angular`
-- **Reviewed revision:** `8cf66b9` plus current clean worktree state
+- **Reviewed repository:** project root (this repository)
+- **Initial revision:** `8cf66b9`; re-review at `6b6708af763b0b524030b2b555a539c6e3aefd09` (see addendum below)
 - **Review scope:** SDD §§5, 7, 9, 12, 17; backend, SPA fallback, frontend/PrimeNG, a11y, build integration, tests, and public-repository hygiene
 - **Release-readiness verdict:** **NOT READY**. One Blocker and three High findings are unresolved. Remediation cards `t_e36dbc9b` and `t_b10fa98b` have been filed and linked as parents of this review card; T-007 must re-review the fixes before completion.
 
@@ -109,7 +109,7 @@
 
 5. Public-repository hygiene checks
    - `git ls-files | wc -l`: 64 tracked files.
-   - `git grep` for `/Users/`, `/home/...`, and Windows local user paths: no matches.
+   - `git grep` for personal machine home directories: no matches at the initial revision (later QA documentation added one; see re-review).
    - `git grep` for secret-like assignments, private-key headers, AWS/GitHub token patterns: no matches.
    - Tracked build/output/credential/OS artifacts: no matches for `.env`, `.DS_Store`, `node_modules`, `target`, `dist`, logs, PEM/key files.
    - `npm audit --omit=dev --audit-level=high` (in `frontend/`): exit 0, 0 vulnerabilities.
@@ -127,3 +127,35 @@
 ## Residual risk after fixes
 
 Even after the listed blockers are resolved, browser/keyboard, CSP, and packaged-JAR checks must be rerun on the exact fixed commit. T-006 remains responsible for full QA E2E coverage, and T-008 remains responsible for GitHub Actions, public-repository configuration, and release publication.
+
+## Re-review at `6b6708af763b0b524030b2b555a539c6e3aefd09` (2026-12-16)
+
+**Verdict: NOT READY for public release/push.** The original packaging Blocker and three functionality High findings are resolved, but **one new/unresolved High** (unrestricted inline scripts in the CSP) remains. Card `t_6764590b` is assigned to backend-developer and is a prerequisite for the final T-007 verdict. The MIT license file and personal local paths must also be resolved before first public push. This addendum supersedes the initial verdict/count above; original findings remain for audit history.
+
+### Confirmed resolved from first review
+
+- **Blocker, placeholder index:** Removed `src/main/resources/static/index.html`; `pom.xml:145-155` copies production Angular output in `process-resources` after default resource copying. Executed `jar tf target/java-spring-angular-0.0.1-SNAPSHOT.jar` found `BOOT-INF/classes/static/index.html`, `styles-4RUGOMD3.css`, and `main-LTO7I332.js`; `unzip -p ... BOOT-INF/classes/static/index.html` showed `<app-root>` and the module script, not the placeholder. `SpaForwardingTest.java:120-128` guards the app root. **Resolved (packaging checked; fresh packaged-JAR browser smoke still needed).**
+- **High, frontend tests omitted:** `pom.xml:120-130` binds `npm test -- --watch=false` to Maven `test`. My executed `./mvnw -B verify` exited 0 with 37 backend tests (0 failures/errors), Vitest 4 files/29 tests passed, `BUILD SUCCESS` (16.385 s). **Resolved.**
+- **High, language catalogue:** `demo-page.ts:39-46,67-78` now uses a signal read by `computed()` and retains languages during filtered loads. `demo-page.spec.ts:209-283` covers delayed Subject response and filter persistence. **Resolved by source + executed component tests; actual keyboard-select browser interaction is QA scope.**
+- **Medium, filter/request race:** `demo-page.ts:62-88` uses `switchMap` and `takeUntilDestroyed`, with `catchError`; `demo-page.spec.ts:315-360` exercises a slow Subject superseded by a faster request. **Resolved.**
+- **Medium, select label association:** `demo-page.html:6-18` sets `inputId` and `aria-labelledby`; `demo-page.spec.ts:363-388` checks host attributes. **Code corrected; rendered internal combobox accessible name remains a browser/AX check, not proved by the host-only test.**
+- **Medium, 405:** `GlobalExceptionHandler.java:71-85` handles unsupported methods and returns `Allow`; `SpaForwardingTest.java:144-166` asserts POST/PUT 405. **Resolved by code + executed MockMvc tests.**
+- **Medium, `/v3/**`:** `SpaController.java:84-87` excludes that namespace, and `SpaForwardingTest.java:100-116` verifies unknown paths 404 and docs 200. **Resolved by executed MockMvc tests.**
+- **Low, landmark:** `layout-shell.html` now wraps router content in `<main>`. **Resolved statically.**
+
+### Unresolved findings and publication gates
+
+1. **High — unrestricted inline-script CSP defeats the intended self-only script boundary.** `src/main/java/com/example/javaspringangular/config/SecurityConfig.java:35-36` adds `script-src 'self' 'unsafe-inline'`. The *only* generated inline script needed is the Beasties CSS loader in `frontend/dist/java-spring-angular/browser/index.html:12`; this broad permission allows any injected inline script to run on every route instead of constraining scripts to self-hosted bundles, violating SDD §9's CSP allowing self. `SpaForwardingTest.java:133-142` merely checks that `script-src` exists, not that it is narrow. **Fix direction:** disable the generated critical-CSS hydration snippet (then allow only `script-src 'self'`), or build a precise hash/nonce policy for the generated script. Retain the minimum PrimeNG style allowance needed and verify the actual JAR in a browser with no CSP errors/unstyled UI. **Owner:** `t_6764590b` (backend-developer, coordinate build config with frontend-developer). **Static finding; policy and generated index inspected, browser CSP not independently executed.**
+2. **Medium — no project license text before public publication.** `docs/api/openapi.yaml:11-13` declares MIT, but `git ls-files '*LICENSE*' '*COPYING*'` produced no entries. A public repo without a grant cannot be assumed MIT. **Fix direction:** obtain/confirm the intended license from the owner, add the correct root `LICENSE` and align package/README metadata; T-008 has been notified. **Static + executed tracked-files check; publication gate.**
+3. **Medium — personal machine path in public docs.** `docs/qa-report.md:31,35` contains a literal local user path in its assertion and command. The first-pass review report did too; it has been changed here to repo-relative language. **Fix direction:** replace QA's command with a portable repo-root assertion and report relative paths. QA owner notified on `t_63323991`. **Executed tracked-content scan.**
+4. **Low — test precision/operational logging.** `demo-page.spec.ts:410-429` dispatches keyboard events on the host without asserting an option was selected; `GlobalExceptionHandler.java:87-96` returns a safe 500 but does not log the exception server-side. Add a real browser keyboard path (QA) and log unexpected failures without exposing traces. These are suggestions, not independent release blockers if QA covers the interaction.
+
+### Executed exact-revision evidence and limitations
+
+- `git rev-parse HEAD` → `6b6708af763b0b524030b2b555a539c6e3aefd09`; initial `git status --short` empty. The CI/Dependabot files are **tracked** at this revision (`git ls-files .github/...`), not untracked. CI/release external runs are T-008, not verified here.
+- `./mvnw -B verify` → exit **0**, 37 Java tests with 0 failures/errors/skips, 4 Vitest files and 29 tests passed, packaged JAR, `BUILD SUCCESS`; production Angular build warned 1.24 MB vs 900 kB warning budget and `npm ci` reported 0 vulnerabilities. This command ran after a first `clean verify` collision with QA's simultaneous build; that first process was terminated and an overlapping attempt failed installing Node from the shared `target/node/node/tmp`. Neither failed overlapping attempt is a product regression.
+- `jar tf target/java-spring-angular-0.0.1-SNAPSHOT.jar` and `unzip -p ... BOOT-INF/classes/static/index.html` → Angular index with `<app-root>` and `main-LTO7I332.js` packaged; generated index includes one inline Beasties script (above). Check reflects the rebuilt artifact, not a browser assertion.
+- `git grep -n -E '<macOS/Linux/Windows local-home path patterns>'` identified `docs/qa-report.md:31,35` and the initial review report; `git grep` for PEM private-key headers, common GitHub/AWS token shapes found no matches; `git ls-files` for `.env`, `.DS_Store`, node_modules, target, dist, logs, PEM/key files found none. Pattern checks cannot prove absence of all secrets; review newly staged files before push. `.gitignore:7-10,41-62` covers node/Maven outputs, `.env`, and logs.
+- Concurrent curl against QA's running JAR was **invalid evidence**: the JAR was being overwritten by our Maven build; it transiently returned 500 for `/`, `/demo`, and `/v3/api-docs` although GET API requests returned expected statuses. QA was notified to restart its process after the rebuild. Do not interpret that transient run as a reproducible application defect. Fresh JAR browser/endpoint verification remains outstanding.
+
+**Final review must be repeated at the new fix commit:** rerun `./mvnw -B verify`, check packaged SPA and HTTP headers, inspect a browser's CSP console and PrimeNG controls, and repeat tracked-file hygiene including license. No final release approval is implied by passing unit tests alone.
