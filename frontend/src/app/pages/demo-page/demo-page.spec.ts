@@ -140,7 +140,7 @@ describe('DemoPageComponent', () => {
 
       expect(component.error).toBeTruthy();
 
-      // Reset for retry
+      // Reset mock to return success data for retry
       listSpy.mockImplementation((language?: string) => {
         if (language) {
           return of(sampleGreetings.filter((g) => g.language === language));
@@ -148,7 +148,9 @@ describe('DemoPageComponent', () => {
         return of(sampleGreetings);
       });
       component.retry();
-      await detectAndTick();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
 
       expect(component.error).toBeNull();
       expect(component.greetings.length).toBe(3);
@@ -393,13 +395,16 @@ describe('DemoPageComponent', () => {
       expect(select).toBeTruthy();
 
       // The p-select should be part of the accessible DOM tree
-      // Verify it has a role or is a form control
-      const role = select.getAttribute('role');
-      const ariaLabel = select.getAttribute('aria-label');
+      // Verify it has aria-labelledby for a11y association
       const ariaLabelledby = select.getAttribute('aria-labelledby');
-      // At minimum it should have aria-labelledby for a11y association
+      const ariaLabel = select.getAttribute('aria-label');
       expect(ariaLabelledby).toBe('language-label');
       expect(ariaLabel).toBe('Filter greetings by language');
+
+      // PrimeNG p-select renders a combobox. The internal dropdown trigger
+      // is focusable via tabindex. Check for any element with tabindex in the select.
+      const focusable = select.querySelector('[tabindex]') || select.querySelector('button');
+      expect(focusable).toBeTruthy();
     });
 
     it('should allow keyboard selection of language options', async () => {

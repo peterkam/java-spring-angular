@@ -96,4 +96,72 @@ class SpaForwardingTest {
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk());
     }
+
+    // ── Fix 5: /v3/** excluded from SPA fallback ─────────────────────────────
+
+    @Test
+    @DisplayName("GET /v3/nope returns 404 problem+json (not SPA)")
+    void v3Nope_returns404NotSspa() throws Exception {
+        mockMvc.perform(get("/v3/nope"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("GET /v3/api-docs returns 200 (Springdoc endpoint)")
+    void v3ApiDocs_servesSpringdoc() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/json"));
+    }
+
+    // ── Fix 1: Angular index.html has <app-root> ─────────────────────────────
+
+    @Test
+    @DisplayName("GET / returns index.html with <app-root> (not placeholder)")
+    void root_servesAngularIndex() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<app-root>")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("SPA placeholder"))));
+    }
+
+    // ── Fix 3: CSP headers present ───────────────────────────────────────────
+
+    @Test
+    @DisplayName("Response includes correct CSP headers")
+    void response_includesCspHeaders() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Security-Policy",
+                        org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.containsString("default-src 'self'"),
+                                org.hamcrest.Matchers.containsString("script-src"),
+                                org.hamcrest.Matchers.containsString("style-src"))));
+    }
+
+    // ── Fix 4: Unsupported HTTP methods return 405 ───────────────────────────
+
+    @Test
+    @DisplayName("POST /api/v1/greetings returns 405 with Allow header")
+    void postGreetings_returns405() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/v1/greetings"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.title").value("Method Not Allowed"))
+                .andExpect(header().string("Allow", org.hamcrest.Matchers.containsString("GET")));
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/greetings/1 returns 405 with Allow header")
+    void putGreetingsById_returns405() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .put("/api/v1/greetings/1"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.title").value("Method Not Allowed"))
+                .andExpect(header().string("Allow", org.hamcrest.Matchers.containsString("GET")));
+    }
 }

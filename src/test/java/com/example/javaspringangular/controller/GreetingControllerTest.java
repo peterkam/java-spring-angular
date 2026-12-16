@@ -116,4 +116,24 @@ class GreetingControllerTest {
                 .andExpect(jsonPath("$.title").exists())
                 .andExpect(jsonPath("$.status").value(400));
     }
+
+    @Test
+    @DisplayName("POST /api/v1/greetings returns 405 Method Not Allowed")
+    void postGreetings_returns405() throws Exception {
+        createMvc().perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/v1/greetings"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.title").value("Method Not Allowed"));
+    }
+
+    @Test
+    @DisplayName("PUT /api/v1/greetings/1 returns 405 Method Not Allowed")
+    void putGreetingsById_returns405() throws Exception {
+        createMvc().perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .put("/api/v1/greetings/1"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.title").value("Method Not Allowed"));
+    }
 }

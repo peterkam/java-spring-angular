@@ -11,6 +11,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.net.URI;
 import java.util.NoSuchElementException;
 
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+
 /**
  * Global exception handler returning RFC 9457 application/problem+json via
  * Spring's ProblemDetail. No stack traces in error responses.
@@ -63,6 +66,22 @@ public class GlobalExceptionHandler {
         problem.setTitle("Not Found");
         problem.setInstance(URI.create(request.getRequestURI()));
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<org.springframework.http.ProblemDetail> handleMethodNotAllowed(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        String allowed = ex.getSupportedMethods() != null
+                ? String.join(", ", ex.getSupportedMethods())
+                : "";
+        org.springframework.http.ProblemDetail problem = org.springframework.http.ProblemDetail
+                .forStatusAndDetail(HttpStatus.METHOD_NOT_ALLOWED, ex.getMessage());
+        problem.setType(URI.create("about:blank"));
+        problem.setTitle("Method Not Allowed");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .header("Allow", allowed)
+                .body(problem);
     }
 
     @ExceptionHandler(Exception.class)

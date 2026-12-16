@@ -14,7 +14,10 @@ import java.io.IOException;
 
 /**
  * Security headers via a OncePerRequestFilter (chosen mechanism per SDD §9).
- * - Content-Security-Policy: default-src 'self'
+ * - Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline';
+ *   style-src 'self' 'unsafe-inline'
+ *   (inline script allowed for Beasties CSS hydration; inline style allowed
+ *    for PrimeNG runtime style injection — still scoped to 'self' origin)
  * - X-Content-Type-Options: nosniff
  * - Referrer-Policy: strict-origin-when-cross-origin
  */
@@ -29,7 +32,8 @@ public class SecurityConfig {
             protected void doFilterInternal(HttpServletRequest request,
                                             HttpServletResponse response,
                                             FilterChain filterChain) throws ServletException, IOException {
-                response.setHeader("Content-Security-Policy", "default-src 'self'");
+                response.setHeader("Content-Security-Policy",
+                    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'");
                 response.setHeader("X-Content-Type-Options", "nosniff");
                 response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
                 filterChain.doFilter(request, response);

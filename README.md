@@ -2,6 +2,9 @@
 
 A monolithic Spring Boot backend with an embedded Angular 22 frontend, packaged as a single executable JAR.
 
+[![CI](https://github.com/peterkam/java-spring-angular/actions/workflows/ci.yml/badge.svg)](https://github.com/peterkam/java-spring-angular/actions/workflows/ci.yml)
+[![Release](https://github.com/peterkam/java-spring-angular/actions/workflows/release.yml/badge.svg)](https://github.com/peterkam/java-spring-angular/actions/workflows/release.yml)
+
 ## Prerequisites
 
 | Component  | Version | Notes                              |
@@ -54,6 +57,18 @@ All GET requests that are not under `/api/`, `/actuator/`, or `/v3/`, and have n
 - `/nonexistent` → index.html (200)
 - `/a/b` → index.html (200)
 - `/missing.js` → 404 (static resource handler handles extension-bearing paths)
+- `/v3/**` → 404 or Springdoc (OpenAPI endpoints), never SPA
+
+## Security Headers
+
+The app sets security headers on every response:
+- `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'`
+  (inline script for Beasties CSS hydration; inline style for PrimeNG runtime styles)
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+
+Unsupported HTTP methods (POST, PUT, DELETE, etc.) on API endpoints return
+`405 Method Not Allowed` with an `Allow` header per RFC 9110.
 
 ## Dev Mode
 
@@ -104,13 +119,14 @@ cd frontend && npm test -- --watch=false
 
 ### Test Summary
 
-| Test Suite                         | Count |
-|------------------------------------|-------|
-| `SpaForwardingTest`                | 9     |
-| `GreetingControllerTest`           | 6     |
-| `GreetingServiceTest`              | 13    |
-| `JavaSpringAngularApplicationTests`| 1     |
-| **Total**                          | **29** |
+|| Test Suite                         | Count |
+||------------------------------------|-------|
+|| `SpaForwardingTest`                | 15    |
+|| `GreetingControllerTest`           | 8     |
+|| `GreetingServiceTest`              | 13    |
+|| `JavaSpringAngularApplicationTests`| 1     |
+|| **Total (backend)**                | **37** |
+|| **Frontend unit tests**            | **29** |
 
 ## Architecture
 

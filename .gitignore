@@ -56,3 +56,7 @@ logs/
 
 # Frontend build
 frontend/dist/
+.angular/
+
+# Frontend test cache
+frontend/.angular/

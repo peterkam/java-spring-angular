@@ -81,6 +81,11 @@ public class SpaController {
             throw new NoResourceFoundException(HttpMethod.GET, fullPath, fullPath);
         }
 
+        // Exclude Springdoc (OpenAPI) paths — handled by Springdoc
+        if (fullPath.startsWith("/v3/")) {
+            throw new NoResourceFoundException(HttpMethod.GET, fullPath, fullPath);
+        }
+
         return serveIndexHtml();
     }
 

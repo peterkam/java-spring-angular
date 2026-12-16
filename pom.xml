@@ -117,6 +117,17 @@
                             </environmentVariables>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>npm-test</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <skip>false</skip>
+                            <arguments>test -- --watch=false</arguments>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
@@ -126,8 +137,12 @@
                 <artifactId>maven-antrun-plugin</artifactId>
                 <version>3.1.0</version>
                 <executions>
+                    <!--
+                        Runs AFTER process-resources (default Maven resources),
+                        so the Angular build output replaces any default static files.
+                    -->
                     <execution>
-                        <phase>generate-resources</phase>
+                        <phase>process-resources</phase>
                         <goals>
                             <goal>run</goal>
                         </goals>

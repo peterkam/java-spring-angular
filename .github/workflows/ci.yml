@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac53399196ed484d55cbd7c10e7039a
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac744f88e69b4a6b2c2b2a3d81d71c085
+        with:
+          java-version: "25"
+          distribution: "temurin"
+          cache: maven
+
+      - name: Build with Maven (verify)
+        run: ./mvnw -B verify
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@cf430e030ddbe70e46f8f6be35f863da9e600e9b
+        if: always()
+        with:
+          name: java-spring-angular.jar
+          path: target/java-spring-angular-*.jar
+          retention-days: 7
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@cf430e030ddbe70e46f8f6be35f863da9e600e9b
+        if: always()
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/*.xml
+          retention-days: 7
