@@ -2,7 +2,7 @@
 # Run from a clean checkout after ./mvnw -B verify and qa-harness/../mvnw -B -f qa-harness/pom.xml package.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PROD_JAR="${1:-$ROOT/target/java-spring-angular-0.1.1-SNAPSHOT.jar}"
+PROD_JAR="${1:-$ROOT/target/java-spring-angular-0.1.1.jar}"
 QA_JAR="${2:-$ROOT/qa-harness/target/qa-harness-proxy-0.0.1-SNAPSHOT.jar}"
 PROXY_PORT="${3:-9090}"
 DELAY_MS="${4:-2000}"

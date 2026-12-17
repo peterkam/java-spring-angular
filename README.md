@@ -37,6 +37,24 @@ java -jar target/java-spring-angular-0.1.1.jar
 
 The application starts on **port 8080**.
 
+## Release artifact and checksum (next release)
+
+**Planned, not published:** the next tag is `v0.1.1`. Its source `pom.xml` declares Maven version `0.1.1` (not a SNAPSHOT); `./mvnw -B verify` produces `target/java-spring-angular-0.1.1.jar`. The tag-triggered [release workflow](.github/workflows/release.yml) builds that JAR from the tagged commit, uploads it as `java-spring-angular-0.1.1.jar`, and uploads `checksum.sha256` with the JAR **basename** rather than `target/` in its manifest entry. Check that the tag's POM version and resulting asset name agree before authorizing a release. The already published `v0.1.0` assets are immutable and retain their original manifest behavior.
+
+Once `v0.1.1` has actually been published, download **both** assets into a fresh directory and verify there (requires GitHub CLI and `shasum`):
+
+```sh
+mkdir -p release-v0.1.1
+cd release-v0.1.1
+# Run only after v0.1.1 exists; use a fresh, empty directory.
+gh release download v0.1.1 --repo peterkam/java-spring-angular \
+  --pattern 'java-spring-angular-0.1.1.jar' --pattern 'checksum.sha256'
+shasum -a 256 -c checksum.sha256
+# Expected: java-spring-angular-0.1.1.jar: OK
+```
+
+No `target/` directory or path rewrite is needed. A checksum validates downloaded bytes against the release's manifest, not the identity of the publisher; confirm the release tag and GitHub source before trusting it.
+
 ## Endpoints
 
 | Path                          | Description                        | Response           |

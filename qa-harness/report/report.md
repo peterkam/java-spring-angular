@@ -10,7 +10,7 @@ Requires Java 25, Maven wrapper, Node/npm (installed by root Maven build), Chrom
 ./mvnw -B verify
 ./mvnw -B -f qa-harness/pom.xml package
 ./qa-harness/qa-harness.sh
-# optional: PROD_PORT=9191 ./qa-harness/qa-harness.sh target/java-spring-angular-0.1.1-SNAPSHOT.jar qa-harness/target/qa-harness-proxy-0.0.1-SNAPSHOT.jar 9190 2000
+# optional: PROD_PORT=9191 ./qa-harness/qa-harness.sh target/java-spring-angular-0.1.1.jar qa-harness/target/qa-harness-proxy-0.0.1-SNAPSHOT.jar 9190 2000
 ```
 
 The executable script refuses occupied ports and exits nonzero on any browser assertion, install or startup failure. It starts and stops only its own JAR PIDs. It uses `npm ci` with committed lockfile on a fresh checkout, writes diagnostic logs under `qa-harness/report/`, and runs Puppeteer against the proxy origin. The production JAR serves the real API and SPA on 9091; the test-only Spring proxy forwards every other path/response status/body/CSP header from that JAR, intercepting only `/api/v1/greetings`. It injects an empty response, HTTP 503 or controlled 2000 ms delay. No SPA copy is committed. Browser driver checks `/demo` HTML byte equality and CSP equality against the direct production JAR before navigating. It uses browser CDP-backed `page.keyboard.press` rather than synthetic JS key dispatch; an early page capture listener asserts `event.isTrusted` for ArrowDown and Enter.
