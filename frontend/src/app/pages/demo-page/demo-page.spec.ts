@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 import { DemoPageComponent } from './demo-page';
 import { GreetingApiService } from '../../services/greeting.api';
@@ -392,20 +393,18 @@ describe('DemoPageComponent', () => {
       fixture = TestBed.createComponent(DemoPageComponent);
       component = fixture.componentInstance;
 
-      // Initial detect: apiSubject has not emitted yet, so loading should be true
       fixture.detectChanges();
-      expect(component.loading).toBe(true);
+      expect(fixture.nativeElement.querySelector('.loading-state')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('table')).toBeNull();
 
-      // Emit data asynchronously (simulates real HTTP response)
+      // The response must schedule a render without a test-forced detectChanges().
       apiSubject.next(sampleGreetings);
-
-      // Process the async emission
       await fixture.whenStable();
-      fixture.detectChanges();
 
-      // After the async response, loading must be false and data must be present
-      expect(component.loading).toBe(false);
-      expect(component.greetings.length).toBe(3);
+      expect(fixture.nativeElement.querySelector('.loading-state')).toBeNull();
+      const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+      expect(rows.length).toBe(3);
+      expect(rows[0].textContent).toContain('Hello');
     });
 
     it('should clear loading state after async language filter selection', async () => {
@@ -426,12 +425,7 @@ describe('DemoPageComponent', () => {
           {
             provide: GreetingApiService,
             useValue: {
-              list: (language?: string) => {
-                if (language) {
-                  return apiSubject.asObservable();
-                }
-                return apiSubject.asObservable();
-              },
+              list: () => apiSubject.asObservable(),
               getById: vi.fn(),
             },
           },
@@ -441,32 +435,32 @@ describe('DemoPageComponent', () => {
       fixture = TestBed.createComponent(DemoPageComponent);
       component = fixture.componentInstance;
 
-      // Initial load
+      // Initial load, with a delayed response.
       fixture.detectChanges();
-      expect(component.loading).toBe(true);
+      expect(fixture.nativeElement.querySelector('.loading-state')).toBeTruthy();
 
       apiSubject.next(sampleGreetings);
       await fixture.whenStable();
-      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.loading-state')).toBeNull();
+      expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(3);
 
-      expect(component.loading).toBe(false);
-      expect(component.greetings.length).toBe(3);
-
-      // Now filter by language (simulates user selecting "en")
+      // Select English while the filtered request is still pending.
       component.selectedLanguage = 'en';
-      component.onLanguageChange();
+      fixture.debugElement.query(By.css('p-select')).triggerEventHandler('onChange', { value: 'en' });
       fixture.detectChanges();
-      expect(component.loading).toBe(true);
+      expect(fixture.nativeElement.querySelector('.loading-state')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('table')).toBeNull();
 
-      // Emit filtered data asynchronously
+      // No detectChanges() after the response: only the component can schedule
+      // the OnPush view update that restores the table.
       apiSubject.next(sampleGreetings.filter((g) => g.language === 'en'));
       await fixture.whenStable();
-      fixture.detectChanges();
 
-      // BUG regression: loading must clear, table must reappear
-      expect(component.loading).toBe(false);
-      expect(component.greetings.length).toBe(1);
-      expect(component.greetings[0].language).toBe('en');
+      expect(fixture.nativeElement.querySelector('.loading-state')).toBeNull();
+      const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+      expect(rows.length).toBe(1);
+      expect(rows[0].textContent).toContain('Hello');
+      expect(rows[0].textContent).toContain('en');
     });
   });
 
