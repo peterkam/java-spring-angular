@@ -189,7 +189,7 @@ This report supersedes the CONDITIONAL PASS from T-006c (`33c6c93`) which admitt
 
 ```bash
 # Build
-cd /Users/peterkam/agent-coding/apps/java-spring-angular
+cd <repo-root>
 ./mvnw -B verify
 
 # Start Spring Boot JAR
