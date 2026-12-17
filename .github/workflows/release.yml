@@ -33,7 +33,7 @@ jobs:
       - name: Compute SHA-256 checksum
         run: |
           JAR=$(find target -name "*.jar" -not -name "*sources*" -not -name "*javadoc*" | head -1)
-          sha256sum "$JAR" > checksum.sha256
+          sha256sum "$JAR" | sed "s|  .*|  $(basename "$JAR")|" > checksum.sha256
           echo "JAR=$JAR" >> "$GITHUB_ENV"
 
       - name: Create GitHub Release

@@ -29,7 +29,7 @@ The **frontend-maven-plugin** installs Node 24.21.0 and npm 11.19.0, then runs `
 
 ```bash
 # From the built JAR
-java -jar target/java-spring-angular-0.0.1-SNAPSHOT.jar
+java -jar target/java-spring-angular-0.1.1-SNAPSHOT.jar
 
 # Or through Maven
 ./mvnw spring-boot:run
