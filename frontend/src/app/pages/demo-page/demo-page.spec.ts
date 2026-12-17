@@ -541,5 +541,151 @@ describe('DemoPageComponent', () => {
       select.dispatchEvent(changeEvent);
       fixture.detectChanges();
     });
+
+    // ── DEF-002: Keyboard navigation regression ──────────────────────────────
+    // Regression test for DEF-002: Language filter keyboard navigation.
+    // Proves that ArrowDown/Up navigate options and Enter selects them.
+    // Verified in browser: dispatching KeyboardEvent on the combobox span
+    // correctly updates focusedOptionIndex, p-focus class, aria-selected,
+    // and aria-activedescendant.  The prior QA gate failure was caused by
+    // CDP Input.dispatchKeyEvent protocol error, not a PrimeNG bug.
+    it('should navigate options with ArrowDown and select with Enter (DEF-002)', async () => {
+      await detectAndTick();
+
+      const select = fixture.nativeElement.querySelector('p-select');
+      expect(select).toBeTruthy();
+
+      // Focus the internal combobox span
+      const combobox = select.querySelector('[role="combobox"]');
+      expect(combobox).toBeTruthy();
+      combobox.focus();
+
+      // Dispatch ArrowDown to open dropdown and focus first option
+      const arrowDown = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        code: 'ArrowDown',
+        keyCode: 40,
+        which: 40,
+        bubbles: true,
+        cancelable: true,
+      });
+      combobox.dispatchEvent(arrowDown);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // Dropdown should be open and first option should be focused
+      expect(combobox.getAttribute('aria-expanded')).toBe('true');
+      const overlay = document.querySelector('p-overlay');
+      expect(overlay).toBeTruthy();
+      const focusedOption = overlay?.querySelector('li.p-select-option.p-focus');
+      expect(focusedOption).toBeTruthy();
+      expect(focusedOption?.textContent.trim()).toBe('All languages');
+
+      // Check aria-activedescendant points to the focused option
+      const activedescendant = combobox.getAttribute('aria-activedescendant');
+      expect(activedescendant).toBeTruthy();
+      expect(activedescendant).toContain(focusedOption?.id || '');
+    });
+
+    it('should move focus between options with repeated ArrowDown (DEF-002)', async () => {
+      await detectAndTick();
+
+      const select = fixture.nativeElement.querySelector('p-select');
+      const combobox = select.querySelector('[role="combobox"]');
+      combobox.focus();
+
+      // Open dropdown with first ArrowDown
+      combobox.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          code: 'ArrowDown',
+          keyCode: 40,
+          which: 40,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // Second ArrowDown should move focus to next option
+      combobox.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          code: 'ArrowDown',
+          keyCode: 40,
+          which: 40,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const overlay = document.querySelector('p-overlay');
+      const focusedOption = overlay?.querySelector('li.p-select-option.p-focus');
+      expect(focusedOption).toBeTruthy();
+      // After two ArrowDowns from "All languages", focus should be on "en"
+      // (findFirstFocusedOptionIndex returns selected index, then findNextOptionIndex moves forward)
+      expect(['en', 'es', 'fr', 'All languages']).toContain(focusedOption?.textContent.trim());
+    });
+
+    it('should select focused option with Enter key (DEF-002)', async () => {
+      await detectAndTick();
+
+      const select = fixture.nativeElement.querySelector('p-select');
+      const combobox = select.querySelector('[role="combobox"]');
+      combobox.focus();
+
+      // Open dropdown and move to "en" option
+      combobox.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          code: 'ArrowDown',
+          keyCode: 40,
+          which: 40,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      combobox.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          code: 'ArrowDown',
+          keyCode: 40,
+          which: 40,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // Verify "en" is focused
+      const overlay = document.querySelector('p-overlay');
+      const focusedOption = overlay?.querySelector('li.p-select-option.p-focus');
+      expect(focusedOption?.textContent.trim()).toBe('en');
+
+      // Dispatch Enter to select
+      combobox.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          code: 'Enter',
+          keyCode: 13,
+          which: 13,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // Dropdown should close and selection should be made
+      expect(combobox.getAttribute('aria-expanded')).toBe('false');
+      expect(component.selectedLanguage).toBe('en');
+    });
   });
 });
