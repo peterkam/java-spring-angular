@@ -13,7 +13,7 @@
 
     <groupId>com.example.javaspringangular</groupId>
     <artifactId>java-spring-angular</artifactId>
-    <version>0.1.1-SNAPSHOT</version>
+    <version>0.1.1</version>
     <name>java-spring-angular</name>
     <description>Spring Boot backend with embedded Angular frontend</description>
 

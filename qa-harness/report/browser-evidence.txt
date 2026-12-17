@@ -1,0 +1,270 @@
+{
+  "origin": "http://localhost:9090",
+  "states": {
+    "loading": {
+      "rows": [],
+      "loading": [
+        "Loading greetings..."
+      ],
+      "empty": [],
+      "error": [],
+      "retry": [],
+      "combobox": {
+        "label": "Filter greetings by language",
+        "expanded": "false",
+        "active": null,
+        "text": "All languages"
+      }
+    },
+    "rows": {
+      "rows": [
+        "1\tHello, Spring!\ten\t2026-01-01T12:00:00Z",
+        "2\tHola, Spring!\tes\t2026-01-01T12:00:00Z",
+        "3\tBonjour, Spring!\tfr\t2026-01-01T12:00:00Z",
+        "4\tHallo, Spring!\tde\t2026-01-01T12:00:00Z",
+        "5\tCiao, Spring!\tit\t2026-01-01T12:00:00Z"
+      ],
+      "loading": [],
+      "empty": [],
+      "error": [],
+      "retry": [],
+      "combobox": {
+        "label": "Filter greetings by language",
+        "expanded": "false",
+        "active": null,
+        "text": "All languages"
+      }
+    },
+    "rowsAX": [
+      {
+        "role": "button",
+        "name": "Navigation"
+      },
+      {
+        "role": "combobox",
+        "name": "Filter by language:"
+      },
+      {
+        "role": "button",
+        "name": "dropdown trigger"
+      },
+      {
+        "role": "table",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      }
+    ],
+    "empty": {
+      "rows": [],
+      "loading": [],
+      "empty": [
+        "No greetings found. Try selecting a different language or clear the filter."
+      ],
+      "error": [],
+      "retry": [],
+      "combobox": {
+        "label": "Filter greetings by language",
+        "expanded": "false",
+        "active": null,
+        "text": "All languages"
+      }
+    },
+    "emptyAX": [
+      {
+        "role": "button",
+        "name": "Navigation"
+      },
+      {
+        "role": "status",
+        "name": "No greetings found"
+      },
+      {
+        "role": "combobox",
+        "name": "Filter by language:"
+      },
+      {
+        "role": "button",
+        "name": "dropdown trigger"
+      }
+    ],
+    "injected503": true,
+    "error": {
+      "rows": [],
+      "loading": [],
+      "empty": [],
+      "error": [
+        "Service Unavailable"
+      ],
+      "retry": [
+        "Retry"
+      ],
+      "combobox": {
+        "label": "Filter greetings by language",
+        "expanded": "false",
+        "active": null,
+        "text": "All languages"
+      }
+    },
+    "errorAX": [
+      {
+        "role": "button",
+        "name": "Navigation"
+      },
+      {
+        "role": "button",
+        "name": "Retry"
+      },
+      {
+        "role": "combobox",
+        "name": "Filter by language:"
+      },
+      {
+        "role": "button",
+        "name": "dropdown trigger"
+      }
+    ],
+    "retry": {
+      "rows": [
+        "1\tHello, Spring!\ten\t2026-01-01T12:00:00Z",
+        "2\tHola, Spring!\tes\t2026-01-01T12:00:00Z",
+        "3\tBonjour, Spring!\tfr\t2026-01-01T12:00:00Z",
+        "4\tHallo, Spring!\tde\t2026-01-01T12:00:00Z",
+        "5\tCiao, Spring!\tit\t2026-01-01T12:00:00Z"
+      ],
+      "loading": [],
+      "empty": [],
+      "error": [],
+      "retry": [],
+      "combobox": {
+        "label": "Filter greetings by language",
+        "expanded": "false",
+        "active": null,
+        "text": "All languages"
+      }
+    },
+    "optionsAX": [
+      {
+        "role": "button",
+        "name": "Navigation"
+      },
+      {
+        "role": "combobox",
+        "name": "Filter by language:"
+      },
+      {
+        "role": "button",
+        "name": "dropdown trigger"
+      },
+      {
+        "role": "table",
+        "name": ""
+      },
+      {
+        "role": "status",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      },
+      {
+        "role": "row",
+        "name": ""
+      }
+    ],
+    "options": [
+      "All languages",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "it"
+    ],
+    "beforeEnter": {
+      "rows": [
+        "1\tHello, Spring!\ten\t2026-01-01T12:00:00Z",
+        "2\tHola, Spring!\tes\t2026-01-01T12:00:00Z",
+        "3\tBonjour, Spring!\tfr\t2026-01-01T12:00:00Z",
+        "4\tHallo, Spring!\tde\t2026-01-01T12:00:00Z",
+        "5\tCiao, Spring!\tit\t2026-01-01T12:00:00Z"
+      ],
+      "loading": [],
+      "empty": [],
+      "error": [],
+      "retry": [],
+      "combobox": {
+        "label": "Filter greetings by language",
+        "expanded": "true",
+        "active": "pn_id_4_0",
+        "text": "All languages"
+      }
+    },
+    "keyboard": {
+      "rows": [
+        "4\tHallo, Spring!\tde\t2026-01-01T12:00:00Z"
+      ],
+      "loading": [],
+      "empty": [],
+      "error": [],
+      "retry": [],
+      "combobox": {
+        "label": "Filter greetings by language",
+        "expanded": "false",
+        "active": null,
+        "text": "de"
+      }
+    }
+  },
+  "errors": [],
+  "csp": [],
+  "trustedKeys": [
+    {
+      "key": "ArrowDown",
+      "trusted": true
+    },
+    {
+      "key": "ArrowDown",
+      "trusted": true
+    },
+    {
+      "key": "Enter",
+      "trusted": true
+    }
+  ],
+  "provenance": {
+    "spaEqual": true,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+  }
+}
+PASS: loading→rows, []→empty, 503→error, Retry→rows, trusted ArrowDown/Enter, AX, CSP
