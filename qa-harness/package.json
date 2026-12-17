@@ -1,0 +1,12 @@
+{
+  "name": "qa-harness-browser",
+  "version": "1.0.0",
+  "description": "Browser-state QA harness driver for java-spring-angular",
+  "private": true,
+  "scripts": {
+    "test": "node qa-harness-browser.js"
+  },
+  "dependencies": {
+    "puppeteer": "^24.0.0"
+  }
+}
