@@ -16,7 +16,7 @@ Upgrade `springdoc-openapi-starter-webmvc-ui` from 2.8.9 to 3.3.0 on Spring Boot
 PR2 rebased onto merged main `aa553ff` (PR1: Antrun 3.2.0).
 - PR1 HEAD: `aa553ff29e40772c3b0d41486bad07cb59aa20c8`
 - PR2 HEAD (Springdoc only): `7fdc1271a71ff0b1786a6ff526c0d2bcbe2ffac4`
-- PR2 HEAD (final with validation note): `1216798a510e6fa590882f29ea00b9674aaa2e9a`
+- Runtime-validated SHA (prior to docs note): `1216798a510e6fa590882f29ea00b9674aaa2e9a`
 - Ancestry verified: PR2 includes origin/main
 
 ## Diff Inventory vs aa553ff (PR2 only)
@@ -71,10 +71,10 @@ This is **intentionally disabled** on both baseline (2.8.9) and candidate (3.3.0
 
 #### Local Operations via Explore (Reproducible Steps)
 1. Start packaged JAR (e.g., `java -jar target/java-spring-angular-0.1.1.jar`)
-2. Navigate browser to `http://localhost:8080/swagger-ui/index.html`
-3. In the Swagger UI page, locate the "Explore" dropdown at top-right
-4. **Type `/v3/api-docs` manually** into the input field and press Enter
-5. **Result**: All five local operations render (GreetingController endpoints)
+2. Navigate browser to `http://localhost:8080/webjars/swagger-ui/index.html`
+3. In the Swagger UI page, locate the **text input** field at the top (labeled "Try out" or "Server URL")
+4. **Type `/v3/api-docs`** into the text input field and press Enter (or click the "Explore" button)
+5. **Result**: All five generated operations render (GreetingController endpoints + SPA forwarding paths `/{path}`, `/{first}/{rest}`, `/`)
 6. **CSP violation persists**: `img-src` blockedURI=`data` — data:image CSP events emitted on both baseline and candidate
 
 #### Configuration Disabled Path
@@ -140,4 +140,5 @@ These are scope/risk dispositions for the dependency-only migration, NOT working
 - Springdoc v3.3.0 release notes: https://github.com/springdoc/springdoc-openapi/releases/tag/v3.3.0
 - PR #1 (Antrun): aa553ff29e40772c3b0d41486bad07cb59aa20c8
 - PR #2 (Springdoc): 7fdc1271a71ff0b1786a6ff526c0d2bcbe2ffac4
-- Final PR #2 (with validation note): 1216798a510e6fa590882f29ea00b9674aaa2e9a
+- Historical runtime validation SHA (prior to docs note): 1216798a510e6fa590882f29ea00b9674aaa2e9a — CI https://github.com/peterkam/java-spring-angular/actions/runs/50146289629/job/154631691663
+- Current docs HEAD: 1fd603301d2d977987dbc41ceed40599bf972b11 — CI https://github.com/peterkam/java-spring-angular/actions/runs/50147524255/job/154636072403
