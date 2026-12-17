@@ -2,6 +2,8 @@
 
 A monolithic Spring Boot backend with an embedded Angular 22 frontend, packaged as a single executable JAR.
 
+Licensed under the [MIT License](LICENSE).
+
 [![CI](https://github.com/peterkam/java-spring-angular/actions/workflows/ci.yml/badge.svg)](https://github.com/peterkam/java-spring-angular/actions/workflows/ci.yml)
 [![Release](https://github.com/peterkam/java-spring-angular/actions/workflows/release.yml/badge.svg)](https://github.com/peterkam/java-spring-angular/actions/workflows/release.yml)
 
@@ -119,14 +121,14 @@ cd frontend && npm test -- --watch=false
 
 ### Test Summary
 
-|| Test Suite                         | Count |
-||------------------------------------|-------|
-|| `SpaForwardingTest`                | 15    |
-|| `GreetingControllerTest`           | 8     |
-|| `GreetingServiceTest`              | 13    |
-|| `JavaSpringAngularApplicationTests`| 1     |
-|| **Total (backend)**                | **37** |
-|| **Frontend unit tests**            | **29** |
+| Test Suite                         | Count |
+|------------------------------------|-------|
+| `SpaForwardingTest`                | 15    |
+| `GreetingControllerTest`           | 8     |
+| `GreetingServiceTest`              | 13    |
+| `JavaSpringAngularApplicationTests`| 1     |
+| **Total (backend)**                | **38** |
+| **Frontend unit tests**            | **35** |
 
 ## Architecture
 
