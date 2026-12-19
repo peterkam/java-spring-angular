@@ -45,6 +45,15 @@ const HEADER_ROW_BG = '#F4F4F4';
 const STRIPED_ROW_BG = '#F9F9F9';
 
 const IndigoAura = definePreset(Aura, {
+  // App-wide typography base (F-004 reference calls for clean sans-serif).
+  // Aura uses `fontFamily: inherit`, so the document font must be set here
+  // in the single preset rather than per component. No web-font download,
+  // so CSP stays untouched.
+  css: `
+:root {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+`,
   semantic: {
     // App-wide primary: every PrimeNG component (buttons, focus rings,
     // selects, links) inherits the indigo scale from this single token.
