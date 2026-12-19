@@ -184,6 +184,11 @@ describe('DemoPageComponent', () => {
         fixture.nativeElement.querySelector('p-table .p-paginator');
       expect(paginator).toBeTruthy();
 
+      // PrimeNG 22 resolves table templates by template ref name (#header);
+      // the column header row must render inside thead.
+      const headers = [...fixture.nativeElement.querySelectorAll('thead th')].map((th: HTMLElement) => th.textContent?.trim());
+      expect(headers).toEqual(['ID', 'Message', 'Language', 'Created At']);
+
       // Current-page report mirrors the reference "Total: N" text.
       const report = paginator?.querySelector('.p-paginator-current')?.textContent;
       expect(report).toContain('Total: 3');
