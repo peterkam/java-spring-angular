@@ -55,11 +55,17 @@
       [value]="greetings"
       [scrollable]="true"
       scrollHeight="flex"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[2, 5, 10]"
+      [showFirstLastIcon]="true"
+      [alwaysShowPaginator]="true"
+      [stripedRows]="true"
       [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} greetings"
+      currentPageReportTemplate="Total: {totalRecords}"
       aria-label="List of greeting messages"
     >
-      <ng-template pTemplate="header">
+      <ng-template #header>
         <tr>
           <th scope="col">ID</th>
           <th scope="col">Message</th>

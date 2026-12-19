@@ -6,7 +6,7 @@ import { GreetingApiService } from '../../services/greeting.api';
 import { Greeting, ProblemDetail } from '../../models/greeting';
 import { of, throwError, Subject, delay } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { TableModule } from 'primeng/table';
+import { Table, TableModule } from 'primeng/table';
 import { MessageModule } from 'primeng/message';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
@@ -175,6 +175,45 @@ describe('DemoPageComponent', () => {
       const rows = fixture.nativeElement.querySelectorAll('tbody tr');
       expect(rows.length).toBe(3);
       expect(rows[0].textContent).toContain('Hello');
+    });
+
+    it('should render an operational paginator with a Total counter', async () => {
+      await detectAndTick();
+
+      const paginator: HTMLElement | null =
+        fixture.nativeElement.querySelector('p-table .p-paginator');
+      expect(paginator).toBeTruthy();
+
+      // PrimeNG 22 resolves table templates by template ref name (#header);
+      // the column header row must render inside thead.
+      const headers = [...fixture.nativeElement.querySelectorAll('thead th')].map((th: HTMLElement) => th.textContent?.trim());
+      expect(headers).toEqual(['ID', 'Message', 'Language', 'Created At']);
+
+      // Current-page report mirrors the reference "Total: N" text.
+      const report = paginator?.querySelector('.p-paginator-current')?.textContent;
+      expect(report).toContain('Total: 3');
+
+      // Rows-per-page dropdown and first/prev/next/last nav buttons exist.
+      expect(paginator?.querySelector('.p-paginator-rpp-dropdown')).toBeTruthy();
+      expect(paginator?.querySelectorAll('.p-paginator-page').length).toBeGreaterThan(0);
+      expect(paginator?.querySelector('.p-paginator-next')).toBeTruthy();
+      expect(paginator?.querySelector('.p-paginator-last')).toBeTruthy();
+
+      // Operable: shrinking the page size splits the 3 sample rows across
+      // pages, and clicking page 2 shows the third greeting.
+      const table = fixture.debugElement.query(By.directive(Table)).componentInstance as Table;
+      table.rows.set(2);
+      await detectAndTick();
+      expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+
+      const page2 = [...fixture.nativeElement.querySelectorAll('.p-paginator-page')]
+        .find((b: HTMLElement) => b.textContent?.trim() === '2') as HTMLElement;
+      expect(page2).toBeTruthy();
+      page2.click();
+      await detectAndTick();
+      const rowsAfter = fixture.nativeElement.querySelectorAll('tbody tr');
+      expect(rowsAfter.length).toBe(1);
+      expect(rowsAfter[0].textContent).toContain('Bonjour');
     });
 
     it('should filter greetings by language', async () => {
